@@ -3,7 +3,8 @@
  * Provides abstracted methods for standards, categories, AI chat, Auth, Certifications, and Admin.
  */
 
-const API_BASE = '/api';
+const BACKEND_URL = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/$/, '') : '';
+export const API_BASE = BACKEND_URL ? `${BACKEND_URL}/api` : '/api';
 
 /**
  * Helper to perform fetch requests with error handling
@@ -26,6 +27,19 @@ async function request(endpoint, options = {}) {
       ...options,
       headers,
     });
+
+    const contentType = response.headers.get('content-type') || '';
+
+    // Handle HTML/non-JSON responses (e.g., when API endpoint hits a static hosting 404/SPA route)
+    if (!contentType.includes('application/json')) {
+      const text = await response.text();
+      if (text.startsWith('<!DOCTYPE') || text.includes('<html')) {
+        throw new Error(
+          'Backend server is unreachable or not configured. Please ensure the backend API is deployed and VITE_API_URL environment variable is set.'
+        );
+      }
+      throw new Error(`Invalid response format from server (Status ${response.status})`);
+    }
 
     const data = await response.json();
 
