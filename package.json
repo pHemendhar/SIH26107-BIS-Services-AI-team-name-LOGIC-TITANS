@@ -1,0 +1,12 @@
+{
+  "name": "bis-sahayak-monorepo",
+  "version": "1.0.0",
+  "description": "BIS Sahayak - AI-Powered Intelligent Assistant for Indian Standards & BIS Services",
+  "private": true,
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "seed": "cd server && npm run seed",
+    "test:server": "cd server && npm test"
+  }
+}
